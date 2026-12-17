@@ -83,7 +83,7 @@ negative share, paused) does not change the status.
   admin's signature alone, so a member who lost their keys can still be replaced.
   `remove_arbitrator` refuses to shrink the panel below the threshold (lower it
   first). `dispute.set_threshold` changes only the threshold.
-  `escrow.set_dispute_timeout` changes the positive timeout for future disputes;
+  `escrow.set_dispute_timeout` changes the timeout (at most 365 days) for future disputes;
   already-open disputes keep their recorded deadlines.
 - **Timelock is a genuine escape hatch.** `reclaim_after_dispute_timeout` only
   fires after the deadline, only from `Disputed`, and moves the escrow to

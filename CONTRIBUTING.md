@@ -159,7 +159,7 @@ Details of the dispute panel and timelock are in
 | escrow | `set_dispute_contract(dispute_contract)` | admin-only; proposes a dispute-contract rotation (2-day timelock) |
 | escrow | `apply_dispute_contract()` | admin-only; applies the pending rotation after the timelock |
 | escrow | `cancel_dispute_contract_change()` | admin-only; cancels the pending rotation |
-| escrow | `set_dispute_timeout(timeout_seconds)` | admin-only; sets the positive timeout used by future disputes |
+| escrow | `set_dispute_timeout(timeout_seconds)` | admin-only; sets the timeout (1 second to 365 days) used by future disputes |
 | escrow | `set_dispute_bond(bond_amount)` | admin-only; refundable bond in token base units (0 disables, default 0) |
 | escrow | `set_max_active_disputes(limit)` | admin-only; per-address concurrent open-dispute limit (0 disables, default 5) |
 | escrow | `forfeit_dispute_bond(escrow_id, recipient)` | admin-only; forfeits a `Disputed` escrow's bond to `recipient` (frivolous dispute) |
