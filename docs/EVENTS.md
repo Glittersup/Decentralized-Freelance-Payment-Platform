@@ -110,7 +110,8 @@ status enum. `submit(rater, ratee, escrow_id, score)` records one rating per
 `(rater, escrow_id)` for a `Completed` escrow and updates the ratee's weighted
 aggregate. Silent methods: `init(admin, escrow_contract)` and
 `set_escrow_contract(escrow_contract)` (admin-only; no event). Reputation has no
-pause, no timelock, no upgrade/`CodeUpdated`, and no other configuration events.
+pause, no timelock and no other configuration events. `set_code` upgrades it and
+emits `CodeUpdated`.
 
 ## Escrow — `contracts/escrow`
 
@@ -213,13 +214,14 @@ Data fields are listed in declaration order (map keys are field-name symbols).
 | Rust type | topic0 (`Symbol`) | topic1 (`#[topic]`) | data fields | Trigger / state transition |
 |-----------|-------------------|---------------------|-------------|----------------------------|
 | `Rated` | `rated` | `escrow_id: u64` | `rater: Address`, `ratee: Address`, `score: u32`, `count: u64`, `total_score: u64` | `submit` — client or freelancer rates the counterparty on a `Completed` escrow; records one-time `(escrow_id, rater)` rating and updates the ratee's weighted aggregate. |
+| `CodeUpdated` | `code_updated` | `admin: Address` | `new_wasm_hash: BytesN<32>` | `set_code`: admin upgrades the reputation contract WASM bytecode in place. |
 
 `count` and `total_score` are the ratee's **weighted** aggregate after this rating
 (see [`REPUTATION.md`](./REPUTATION.md)); `total_score` is `sum(score * weight)`
 and `count` the number of ratings that counted. Requires the escrow contract to
 be initialized and the escrow to report `Completed`. `init` and
-`set_escrow_contract` are admin-only and emit no events; there are no
-configuration/upgrade events on this contract.
+`set_escrow_contract` are admin-only and emit no events; the only upgrade event
+is `CodeUpdated`.
 
 ## Indexer/test references
 
