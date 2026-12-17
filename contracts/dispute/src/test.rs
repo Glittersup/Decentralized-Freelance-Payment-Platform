@@ -912,6 +912,29 @@ fn votes_and_rulings_are_refused_after_a_timeout_refund() {
     assert!(matches!(ruling, Err(Ok(DisputeError::EscrowNotDisputed))));
 }
 
+#[test]
+fn dispute_for_extends_the_lookup_ttl() {
+    use crate::DataKey;
+    use soroban_sdk::testutils::storage::Persistent as _;
+
+    let f = setup();
+    let (escrow_id, dispute_id) = f.raised();
+    // Age the entry below the 30 day threshold.
+    f.env
+        .ledger()
+        .with_mut(|ledger| ledger.sequence_number += 70 * 17_280);
+
+    assert_eq!(
+        f.dispute_client().dispute_for(&f.escrow, &escrow_id),
+        dispute_id
+    );
+    let key = DataKey::EscrowDispute(f.escrow.clone(), escrow_id);
+    let ttl = f
+        .env
+        .as_contract(&f.dispute, || f.env.storage().persistent().get_ttl(&key));
+    assert_eq!(ttl, 90 * 17_280);
+}
+
 // ---------------------------------------------------------------------------
 // set_code (upgradeability)
 // ---------------------------------------------------------------------------

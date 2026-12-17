@@ -690,10 +690,19 @@ impl DisputeContract {
         escrow_contract: Address,
         escrow_id: u64,
     ) -> Result<u64, DisputeError> {
-        env.storage()
-            .persistent()
-            .get(&DataKey::EscrowDispute(escrow_contract, escrow_id))
-            .ok_or(DisputeError::NotFound)
+        let key = DataKey::EscrowDispute(escrow_contract, escrow_id);
+        let id: Option<u64> = env.storage().persistent().get(&key);
+        match id {
+            Some(id) => {
+                // Refresh the lookup entry on read so a frequently queried
+                // dispute does not silently archive and reappear as NotFound.
+                env.storage()
+                    .persistent()
+                    .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+                Ok(id)
+            }
+            None => Err(DisputeError::NotFound),
+        }
     }
 
     /// Read the arbitrator panel (view).
