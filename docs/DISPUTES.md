@@ -87,7 +87,8 @@ negative share, paused) does not change the status.
   already-open disputes keep their recorded deadlines.
 - **Timelock is a genuine escape hatch.** `reclaim_after_dispute_timeout` only
   fires after the deadline, only from `Disputed`, and moves the escrow to
-  `Refunded`. A late ruling then fails `escrow.resolve`'s status check, so funds
+  `Refunded`. `approve` and `arbitrate` then fail with `EscrowNotDisputed`, so
+  late votes are refused. A late ruling also fails `escrow.resolve`'s status check, so funds
   cannot be paid out twice.
 - **Panel reads fail closed.** Clients and the backend read `arbitrators()`,
   `threshold()`, and `panel_version()` directly from the dispute contract. A
